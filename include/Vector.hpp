@@ -10,7 +10,7 @@
 #include <cmath>
 
 template <typename T>
-concept Field = requires(T a, T b) {
+concept ScalarType = requires(T a, T b) {
     { a + b } -> std::convertible_to<T>;
     { a - b } -> std::convertible_to<T>;
     { a * b } -> std::convertible_to<T>;
@@ -24,7 +24,7 @@ concept Field = requires(T a, T b) {
     { a < b } -> std::convertible_to<bool>;
 };
 
-template <Field K>
+template <ScalarType K>
 class Vector {
 public:
     std::vector<K> data;
@@ -51,37 +51,37 @@ public:
     bool operator!=(const Vector<K>& other) const;
 };
 
-template <Field K>
+template <ScalarType K>
 Vector<K> linear_combination(const std::vector<Vector<K>>& vectors, const std::vector<K>& scalars);
 
 template <typename T>
 T lerp(const T& u, const T& v, float t);
 
-template <Field K>
+template <ScalarType K>
 Vector<K> lerp(const Vector<K>& u, const Vector<K>& v, float t);
 
-template <Field K>
+template <ScalarType K>
 float angle_cos(const Vector<K>& u, const Vector<K>& v);
 
-template <Field K>
+template <ScalarType K>
 Vector<K> cross_product(const Vector<K>& u, const Vector<K>& v);
 
-template <Field K>
+template <ScalarType K>
 std::ostream& operator<<(std::ostream& os, const Vector<K>& v);
 
-template <Field K>
+template <ScalarType K>
 Vector<K> operator+(Vector<K> lhs, const Vector<K>& rhs);
 
-template <Field K>
+template <ScalarType K>
 Vector<K> operator-(Vector<K> lhs, const Vector<K>& rhs);
 
-template <Field K>
+template <ScalarType K>
 Vector<K> operator*(Vector<K> v, K scalar);
 
-template <Field K>
+template <ScalarType K>
 Vector<K> operator*(K scalar, Vector<K> v);
 
-template <Field K>
+template <ScalarType K>
 K operator*(const Vector<K>& u, const Vector<K>& v);
 
 #include "Vector.tpp"

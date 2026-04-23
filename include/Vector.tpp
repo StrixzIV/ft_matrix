@@ -7,28 +7,28 @@
  * @brief Constructs a Vector of a given size initialized to zero.
  * @param size The size of the vector.
  */
-template <Field K>
+template <ScalarType K>
 Vector<K>::Vector(std::size_t size) : data(size, K(0)) {}
 
 /**
  * @brief Constructs a Vector from an initializer list.
  * @param list Initializer list of elements.
  */
-template <Field K>
+template <ScalarType K>
 Vector<K>::Vector(std::initializer_list<K> list) : data(list) {}
 
 /**
  * @brief Constructs a Vector from a std::vector.
  * @param v The input vector.
  */
-template <Field K>
+template <ScalarType K>
 Vector<K>::Vector(const std::vector<K>& v) : data(v) {}
 
 /**
  * @brief Gets the size of the vector.
  * @return The number of elements in the vector.
  */
-template <Field K>
+template <ScalarType K>
 std::size_t Vector<K>::size() const { return data.size(); }
 
 /**
@@ -36,7 +36,7 @@ std::size_t Vector<K>::size() const { return data.size(); }
  * @param v The vector to add.
  * @throws std::invalid_argument if vector sizes do not match.
  */
-template <Field K>
+template <ScalarType K>
 void Vector<K>::add(const Vector<K>& v) {
     if (data.size() != v.data.size()) {
         throw std::invalid_argument("Vector sizes must match for addition.");
@@ -64,7 +64,7 @@ void Vector<K>::add(const Vector<K>& v) {
  * @param v The vector to subtract.
  * @throws std::invalid_argument if vector sizes do not match.
  */
-template <Field K>
+template <ScalarType K>
 void Vector<K>::sub(const Vector<K>& v) {
     if (data.size() != v.data.size()) {
         throw std::invalid_argument("Vector sizes must match for subtraction.");
@@ -91,7 +91,7 @@ void Vector<K>::sub(const Vector<K>& v) {
  * @brief Scales this vector by a scalar value in-place.
  * @param scalar The scalar value to multiply with.
  */
-template <Field K>
+template <ScalarType K>
 void Vector<K>::scl(K scalar) {
     if constexpr (std::is_same_v<K, float>) {
         size_t i = 0;
@@ -117,7 +117,7 @@ void Vector<K>::scl(K scalar) {
  * @return The scalar dot product.
  * @throws std::invalid_argument if vector sizes do not match.
  */
-template <Field K>
+template <ScalarType K>
 K Vector<K>::dot(const Vector<K>& v) const {
     if (data.size() != v.data.size()) throw std::invalid_argument("Vector sizes must match for dot product");
     K res = K(0);
@@ -135,7 +135,7 @@ K Vector<K>::dot(const Vector<K>& v) const {
  * @brief Computes the L1 norm (Manhattan distance) of the vector.
  * @return The L1 norm.
  */
-template <Field K>
+template <ScalarType K>
 float Vector<K>::norm_1() const {
     float res = 0;
     for (const auto& x : data) {
@@ -149,7 +149,7 @@ float Vector<K>::norm_1() const {
  * @brief Computes the L2 norm (Euclidean norm) of the vector.
  * @return The L2 norm.
  */
-template <Field K>
+template <ScalarType K>
 float Vector<K>::norm() const {
     float res = 0;
     for (const auto& x : data) {
@@ -163,7 +163,7 @@ float Vector<K>::norm() const {
  * @brief Computes the L-infinity norm (maximum absolute value) of the vector.
  * @return The L-infinity norm.
  */
-template <Field K>
+template <ScalarType K>
 float Vector<K>::norm_inf() const {
     float res = 0;
     bool first = true;
@@ -183,7 +183,7 @@ float Vector<K>::norm_inf() const {
  * @param i The index of the element.
  * @return Reference to the element at index i.
  */
-template <Field K>
+template <ScalarType K>
 K& Vector<K>::operator[](std::size_t i) { return data[i]; }
 
 /**
@@ -191,7 +191,7 @@ K& Vector<K>::operator[](std::size_t i) { return data[i]; }
  * @param i The index of the element.
  * @return Const reference to the element at index i.
  */
-template <Field K>
+template <ScalarType K>
 const K& Vector<K>::operator[](std::size_t i) const { return data[i]; }
 
 /**
@@ -199,7 +199,7 @@ const K& Vector<K>::operator[](std::size_t i) const { return data[i]; }
  * @param other The vector to compare with.
  * @return True if they are identical, false otherwise.
  */
-template <Field K>
+template <ScalarType K>
 bool Vector<K>::operator==(const Vector<K>& other) const {
     if (data.size() != other.data.size()) return false;
     for (std::size_t i = 0; i < data.size(); ++i) {
@@ -213,7 +213,7 @@ bool Vector<K>::operator==(const Vector<K>& other) const {
  * @param other The vector to compare with.
  * @return True if they are not identical, false otherwise.
  */
-template <Field K>
+template <ScalarType K>
 bool Vector<K>::operator!=(const Vector<K>& other) const {
     return !(*this == other);
 }
@@ -225,7 +225,7 @@ bool Vector<K>::operator!=(const Vector<K>& other) const {
  * @return The resulting vector.
  * @throws std::invalid_argument if inputs are invalid or sizes mismatch.
  */
-template <Field K>
+template <ScalarType K>
 Vector<K> linear_combination(const std::vector<Vector<K>>& vectors, const std::vector<K>& scalars) {
     if (vectors.empty() || vectors.size() != scalars.size()) {
         throw std::invalid_argument("Vectors and scalars must have the same non-zero size");
@@ -272,7 +272,7 @@ T lerp(const T& u, const T& v, float t) {
  * @return The interpolated vector.
  * @throws std::invalid_argument if vector sizes do not match.
  */
-template <Field K>
+template <ScalarType K>
 Vector<K> lerp(const Vector<K>& u, const Vector<K>& v, float t) {
     if (u.size() != v.size()) throw std::invalid_argument("Vector sizes must match for lerp");
     Vector<K> result(u.size());
@@ -288,7 +288,7 @@ Vector<K> lerp(const Vector<K>& u, const Vector<K>& v, float t) {
  * @param v Second vector.
  * @return The cosine of the angle.
  */
-template <Field K>
+template <ScalarType K>
 float angle_cos(const Vector<K>& u, const Vector<K>& v) {
     float n_u = u.norm();
     float n_v = v.norm();
@@ -303,7 +303,7 @@ float angle_cos(const Vector<K>& u, const Vector<K>& v) {
  * @return The 3D vector resulting from the cross product.
  * @throws std::invalid_argument if vectors are not 3D.
  */
-template <Field K>
+template <ScalarType K>
 Vector<K> cross_product(const Vector<K>& u, const Vector<K>& v) {
     if (u.size() != 3 || v.size() != 3) throw std::invalid_argument("Cross product is only defined for 3D vectors");
     return Vector<K>({
@@ -319,7 +319,7 @@ Vector<K> cross_product(const Vector<K>& u, const Vector<K>& v) {
  * @param v The vector.
  * @return Reference to the output stream.
  */
-template <Field K>
+template <ScalarType K>
 std::ostream& operator<<(std::ostream& os, const Vector<K>& v) {
     os << "[";
     for (std::size_t i = 0; i < v.data.size(); ++i) {
@@ -335,7 +335,7 @@ std::ostream& operator<<(std::ostream& os, const Vector<K>& v) {
  * @param rhs Right-hand side vector.
  * @return A new vector representing the sum.
  */
-template <Field K>
+template <ScalarType K>
 Vector<K> operator+(Vector<K> lhs, const Vector<K>& rhs) {
     lhs.add(rhs);
     return lhs;
@@ -347,7 +347,7 @@ Vector<K> operator+(Vector<K> lhs, const Vector<K>& rhs) {
  * @param rhs Right-hand side vector.
  * @return A new vector representing the difference.
  */
-template <Field K>
+template <ScalarType K>
 Vector<K> operator-(Vector<K> lhs, const Vector<K>& rhs) {
     lhs.sub(rhs);
     return lhs;
@@ -359,7 +359,7 @@ Vector<K> operator-(Vector<K> lhs, const Vector<K>& rhs) {
  * @param scalar The scalar.
  * @return A new vector representing the product.
  */
-template <Field K>
+template <ScalarType K>
 Vector<K> operator*(Vector<K> v, K scalar) {
     v.scl(scalar);
     return v;
@@ -371,7 +371,7 @@ Vector<K> operator*(Vector<K> v, K scalar) {
  * @param v The vector.
  * @return A new vector representing the product.
  */
-template <Field K>
+template <ScalarType K>
 Vector<K> operator*(K scalar, Vector<K> v) {
     v.scl(scalar);
     return v;
@@ -383,7 +383,7 @@ Vector<K> operator*(K scalar, Vector<K> v) {
  * @param v Second vector.
  * @return The scalar dot product.
  */
-template <Field K>
+template <ScalarType K>
 K operator*(const Vector<K>& u, const Vector<K>& v) {
     return u.dot(v);
 }

@@ -6,7 +6,7 @@
 /**
  * @brief Default constructor. Initializes an empty matrix.
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K>::Matrix() : rows(0), cols(0) {}
 
 /**
@@ -14,7 +14,7 @@ Matrix<K>::Matrix() : rows(0), cols(0) {}
  * @param r Number of rows.
  * @param c Number of columns.
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K>::Matrix(std::size_t r, std::size_t c) : rows(r), cols(c), data(r * c, K(0)) {}
 
 /**
@@ -22,7 +22,7 @@ Matrix<K>::Matrix(std::size_t r, std::size_t c) : rows(r), cols(c), data(r * c, 
  * @param list Initializer list of initializer lists of elements.
  * @throws std::invalid_argument if row sizes are inconsistent.
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K>::Matrix(std::initializer_list<std::initializer_list<K>> list) {
     rows = list.size();
     cols = rows > 0 ? list.begin()->size() : 0;
@@ -39,14 +39,14 @@ Matrix<K>::Matrix(std::initializer_list<std::initializer_list<K>> list) {
  * @brief Gets the shape of the matrix.
  * @return A pair containing {rows, cols}.
  */
-template <Field K>
+template <ScalarType K>
 std::pair<std::size_t, std::size_t> Matrix<K>::shape() const { return {rows, cols}; }
 
 /**
  * @brief Checks if the matrix is square.
  * @return True if rows == cols, false otherwise.
  */
-template <Field K>
+template <ScalarType K>
 bool Matrix<K>::is_square() const { return rows == cols; }
 
 /**
@@ -55,7 +55,7 @@ bool Matrix<K>::is_square() const { return rows == cols; }
  * @param c Column index.
  * @return Reference to the element at (r, c).
  */
-template <Field K>
+template <ScalarType K>
 K& Matrix<K>::operator()(std::size_t r, std::size_t c) {
     return data[r * cols + c];
 }
@@ -66,7 +66,7 @@ K& Matrix<K>::operator()(std::size_t r, std::size_t c) {
  * @param c Column index.
  * @return Const reference to the element at (r, c).
  */
-template <Field K>
+template <ScalarType K>
 const K& Matrix<K>::operator()(std::size_t r, std::size_t c) const {
     return data[r * cols + c];
 }
@@ -76,7 +76,7 @@ const K& Matrix<K>::operator()(std::size_t r, std::size_t c) const {
  * @param m The matrix to add.
  * @throws std::invalid_argument if shapes do not match.
  */
-template <Field K>
+template <ScalarType K>
 void Matrix<K>::add(const Matrix<K>& m) {
     if (rows != m.rows || cols != m.cols) throw std::invalid_argument("Matrix shapes must match");
     if constexpr (std::is_same_v<K, float>) {
@@ -98,7 +98,7 @@ void Matrix<K>::add(const Matrix<K>& m) {
  * @param m The matrix to subtract.
  * @throws std::invalid_argument if shapes do not match.
  */
-template <Field K>
+template <ScalarType K>
 void Matrix<K>::sub(const Matrix<K>& m) {
     if (rows != m.rows || cols != m.cols) throw std::invalid_argument("Matrix shapes must match");
     if constexpr (std::is_same_v<K, float>) {
@@ -119,7 +119,7 @@ void Matrix<K>::sub(const Matrix<K>& m) {
  * @brief Scales this matrix by a scalar value in-place.
  * @param scalar The scalar value to multiply with.
  */
-template <Field K>
+template <ScalarType K>
 void Matrix<K>::scl(K scalar) {
     if constexpr (std::is_same_v<K, float>) {
         size_t i = 0;
@@ -141,7 +141,7 @@ void Matrix<K>::scl(K scalar) {
  * @return The resulting vector.
  * @throws std::invalid_argument if dimensions are incompatible.
  */
-template <Field K>
+template <ScalarType K>
 Vector<K> Matrix<K>::mul_vec(const Vector<K>& v) const {
     if (cols != v.size()) throw std::invalid_argument("Matrix cols must match vector size");
     Vector<K> res(rows);
@@ -165,7 +165,7 @@ Vector<K> Matrix<K>::mul_vec(const Vector<K>& v) const {
  * @return The resulting matrix.
  * @throws std::invalid_argument if dimensions are incompatible.
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K> Matrix<K>::mul_mat(const Matrix<K>& m) const {
     if (cols != m.rows) throw std::invalid_argument("Matrix A cols must match Matrix B rows");
     Matrix<K> res(rows, m.cols);
@@ -189,7 +189,7 @@ Matrix<K> Matrix<K>::mul_mat(const Matrix<K>& m) const {
  * @return The sum of the main diagonal elements.
  * @throws std::invalid_argument if the matrix is not square.
  */
-template <Field K>
+template <ScalarType K>
 K Matrix<K>::trace() const {
     if (!is_square()) throw std::invalid_argument("Trace is only defined for square matrices");
     K res = K(0);
@@ -203,7 +203,7 @@ K Matrix<K>::trace() const {
  * @brief Computes the transpose of the matrix.
  * @return A new matrix representing the transpose.
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K> Matrix<K>::transpose() const {
     Matrix<K> res(cols, rows);
     for (std::size_t i = 0; i < rows; ++i) {
@@ -218,7 +218,7 @@ Matrix<K> Matrix<K>::transpose() const {
  * @brief Computes the row-echelon form (reduced) of the matrix.
  * @return A new matrix in row-echelon form.
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K> Matrix<K>::row_echelon() const {
     Matrix<K> res = *this;
     std::size_t pivot_row = 0;
@@ -262,7 +262,7 @@ Matrix<K> Matrix<K>::row_echelon() const {
  * @return The determinant value.
  * @throws std::invalid_argument if the matrix is not square.
  */
-template <Field K>
+template <ScalarType K>
 K Matrix<K>::determinant() const {
     if (!is_square()) throw std::invalid_argument("Determinant is only defined for square matrices");
     if (rows == 0) return K(1);
@@ -313,7 +313,7 @@ K Matrix<K>::determinant() const {
  * @throws std::invalid_argument if the matrix is not square.
  * @throws std::runtime_error if the matrix is singular (not invertible).
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K> Matrix<K>::inverse() const {
     if (!is_square()) throw std::invalid_argument("Only square matrices can be inverted");
     std::size_t n = rows;
@@ -372,7 +372,7 @@ Matrix<K> Matrix<K>::inverse() const {
  * @brief Computes the rank of the matrix.
  * @return The rank of the matrix.
  */
-template <Field K>
+template <ScalarType K>
 std::size_t Matrix<K>::rank() const {
     Matrix<K> re = row_echelon();
     std::size_t r = 0;
@@ -394,7 +394,7 @@ std::size_t Matrix<K>::rank() const {
  * @param other The matrix to compare with.
  * @return True if they are approximately equal, false otherwise.
  */
-template <Field K>
+template <ScalarType K>
 bool Matrix<K>::operator==(const Matrix<K>& other) const {
     if (rows != other.rows || cols != other.cols) return false;
     for (std::size_t i = 0; i < data.size(); ++i) {
@@ -408,7 +408,7 @@ bool Matrix<K>::operator==(const Matrix<K>& other) const {
  * @param other The matrix to compare with.
  * @return True if they are not approximately equal, false otherwise.
  */
-template <Field K>
+template <ScalarType K>
 bool Matrix<K>::operator!=(const Matrix<K>& other) const {
     return !(*this == other);
 }
@@ -419,7 +419,7 @@ bool Matrix<K>::operator!=(const Matrix<K>& other) const {
  * @param m The matrix.
  * @return Reference to the output stream.
  */
-template <Field K>
+template <ScalarType K>
 std::ostream& operator<<(std::ostream& os, const Matrix<K>& m) {
     os << "[";
     for (std::size_t r = 0; r < m.rows; ++r) {
@@ -440,7 +440,7 @@ std::ostream& operator<<(std::ostream& os, const Matrix<K>& m) {
  * @param rhs Right-hand side matrix.
  * @return A new matrix representing the sum.
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K> operator+(Matrix<K> lhs, const Matrix<K>& rhs) {
     lhs.add(rhs);
     return lhs;
@@ -452,7 +452,7 @@ Matrix<K> operator+(Matrix<K> lhs, const Matrix<K>& rhs) {
  * @param rhs Right-hand side matrix.
  * @return A new matrix representing the difference.
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K> operator-(Matrix<K> lhs, const Matrix<K>& rhs) {
     lhs.sub(rhs);
     return lhs;
@@ -464,7 +464,7 @@ Matrix<K> operator-(Matrix<K> lhs, const Matrix<K>& rhs) {
  * @param scalar The scalar.
  * @return A new matrix representing the product.
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K> operator*(Matrix<K> m, K scalar) {
     m.scl(scalar);
     return m;
@@ -476,7 +476,7 @@ Matrix<K> operator*(Matrix<K> m, K scalar) {
  * @param m The matrix.
  * @return A new matrix representing the product.
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K> operator*(K scalar, Matrix<K> m) {
     m.scl(scalar);
     return m;
@@ -488,7 +488,7 @@ Matrix<K> operator*(K scalar, Matrix<K> m) {
  * @param v The vector.
  * @return The resulting vector.
  */
-template <Field K>
+template <ScalarType K>
 Vector<K> operator*(const Matrix<K>& m, const Vector<K>& v) {
     return m.mul_vec(v);
 }
@@ -499,20 +499,20 @@ Vector<K> operator*(const Matrix<K>& m, const Vector<K>& v) {
  * @param m2 Second matrix.
  * @return The resulting matrix.
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K> operator*(const Matrix<K>& m1, const Matrix<K>& m2) {
     return m1.mul_mat(m2);
 }
 
 /**
  * @brief Creates a 4x4 perspective projection matrix.
- * @param fov Field of view in radians.
+ * @param fov ScalarType of view in radians.
  * @param ratio Aspect ratio.
  * @param near Near clipping plane distance.
  * @param far Far clipping plane distance.
  * @return A 4x4 projection matrix.
  */
-template <Field K>
+template <ScalarType K>
 Matrix<K> projection(float fov, float ratio, float near, float far) {
     Matrix<K> res(4, 4);
     float f = 1.0f / std::tan(fov * 0.5f);
