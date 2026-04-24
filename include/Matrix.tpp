@@ -2,6 +2,7 @@
 #define MATRIX_TPP
 
 #include "Matrix.hpp"
+#include "Epsilon.hpp"
 
 /**
  * @brief Default constructor. Initializes an empty matrix.
@@ -402,7 +403,7 @@ bool Matrix<K>::operator==(const Matrix<K>& other) const {
     for (std::size_t i = 0; i < data.size(); ++i) {
 
         if constexpr (std::is_floating_point_v<K>) {
-            if (std::abs(data[i] - other.data[i]) > static_cast<K>(1e-4)) {
+            if (std::abs(data[i] - other.data[i]) > ScalarTraits<K>::epsilon) {
                 return false;
             }
         }
