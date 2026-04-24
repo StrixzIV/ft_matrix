@@ -396,11 +396,25 @@ std::size_t Matrix<K>::rank() const {
  */
 template <ScalarType K>
 bool Matrix<K>::operator==(const Matrix<K>& other) const {
+
     if (rows != other.rows || cols != other.cols) return false;
+
     for (std::size_t i = 0; i < data.size(); ++i) {
-        if (data[i] != other.data[i]) return false;
+
+        if constexpr (std::is_floating_point_v<K>) {
+            if (std::abs(data[i] - other.data[i]) > static_cast<K>(1e-4)) {
+                return false;
+            }
+        }
+
+        else if (data[i] != other.data[i]) {
+            return false;
+        }
+
     }
+    
     return true;
+
 }
 
 /**
