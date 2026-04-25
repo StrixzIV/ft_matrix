@@ -1,4 +1,4 @@
-CXX = g++
+CXX = c++
 CXXFLAGS = -std=c++20 -Wall -Wextra -Werror -O3 -march=native
 INCLUDES = -Iinclude
 
@@ -19,6 +19,6 @@ test_all: all
 fclean:
 	rm -f ex[0-9][0-9]
 
-re: clean all
+re: fclean all
 
 .PHONY: all clean re test_all

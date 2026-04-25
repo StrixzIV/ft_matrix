@@ -1,7 +1,7 @@
 #ifndef VECTOR_TPP
 #define VECTOR_TPP
 
-#include "Vector.hpp"
+# include "Vector.hpp"
 
 /**
  * @brief Constructs a Vector of a given size initialized to zero.
@@ -38,25 +38,31 @@ std::size_t Vector<K>::size() const { return data.size(); }
  */
 template <ScalarType K>
 void Vector<K>::add(const Vector<K>& v) {
+
     if (data.size() != v.data.size()) {
         throw std::invalid_argument("Vector sizes must match for addition.");
     }
+
     if constexpr (std::is_same_v<K, float>) {
+
         size_t i = 0;
-        for (; i + 7 < data.size(); i += 8) {
-            __m256 a = _mm256_loadu_ps(&data[i]);
-            __m256 b = _mm256_loadu_ps(&v.data[i]);
-            __m256 res = _mm256_add_ps(a, b);
-            _mm256_storeu_ps(&data[i], res);
+
+        for (; i + SIMD_FLOAT_STEP - 1 < data.size(); i += SIMD_FLOAT_STEP) {
+            simd_add_float(&data[i], &data[i], &v.data[i]);
         }
+
         for (; i < data.size(); ++i) {
             data[i] += v.data[i];
         }
-    } else {
+
+    }
+
+    else {
         for (std::size_t i = 0; i < data.size(); ++i) {
             data[i] += v.data[i];
         }
     }
+
 }
 
 /**
@@ -66,25 +72,31 @@ void Vector<K>::add(const Vector<K>& v) {
  */
 template <ScalarType K>
 void Vector<K>::sub(const Vector<K>& v) {
+
     if (data.size() != v.data.size()) {
         throw std::invalid_argument("Vector sizes must match for subtraction.");
     }
+
     if constexpr (std::is_same_v<K, float>) {
+
         size_t i = 0;
-        for (; i + 7 < data.size(); i += 8) {
-            __m256 a = _mm256_loadu_ps(&data[i]);
-            __m256 b = _mm256_loadu_ps(&v.data[i]);
-            __m256 res = _mm256_sub_ps(a, b);
-            _mm256_storeu_ps(&data[i], res);
+
+        for (; i + SIMD_FLOAT_STEP - 1 < data.size(); i += SIMD_FLOAT_STEP) {
+            simd_sub_float(&data[i], &data[i], &v.data[i]);
         }
+
         for (; i < data.size(); ++i) {
             data[i] -= v.data[i];
         }
-    } else {
+
+    }
+
+    else {
         for (std::size_t i = 0; i < data.size(); ++i) {
             data[i] -= v.data[i];
         }
     }
+
 }
 
 /**
@@ -93,22 +105,27 @@ void Vector<K>::sub(const Vector<K>& v) {
  */
 template <ScalarType K>
 void Vector<K>::scl(K scalar) {
+
     if constexpr (std::is_same_v<K, float>) {
+
         size_t i = 0;
-        __m256 s = _mm256_set1_ps(scalar);
-        for (; i + 7 < data.size(); i += 8) {
-            __m256 a = _mm256_loadu_ps(&data[i]);
-            __m256 res = _mm256_mul_ps(a, s);
-            _mm256_storeu_ps(&data[i], res);
+
+        for (; i + SIMD_FLOAT_STEP - 1 < data.size(); i += SIMD_FLOAT_STEP) {
+            simd_scl_float(&data[i], &data[i], static_cast<float>(scalar));
         }
+
         for (; i < data.size(); ++i) {
             data[i] *= scalar;
         }
-    } else {
+
+    } 
+    
+    else {
         for (std::size_t i = 0; i < data.size(); ++i) {
             data[i] *= scalar;
         }
     }
+
 }
 
 /**
@@ -119,16 +136,25 @@ void Vector<K>::scl(K scalar) {
  */
 template <ScalarType K>
 K Vector<K>::dot(const Vector<K>& v) const {
+
     if (data.size() != v.data.size()) throw std::invalid_argument("Vector sizes must match for dot product");
+
     K res = K(0);
+
     for (std::size_t i = 0; i < data.size(); ++i) {
+
         if constexpr (std::is_floating_point_v<K>) {
             res = std::fma(data[i], v.data[i], res);
-        } else {
+        }
+
+        else {
             res += data[i] * v.data[i];
         }
+
     }
+
     return res;
+
 }
 
 /**

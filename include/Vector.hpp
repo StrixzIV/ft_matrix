@@ -1,13 +1,14 @@
 #ifndef VECTOR_HPP
-#define VECTOR_HPP
+# define VECTOR_HPP
 
-#include <vector>
-#include <iostream>
-#include <concepts>
-#include <type_traits>
-#include <immintrin.h>
-#include <stdexcept>
-#include <cmath>
+# include <vector>
+# include <iostream>
+# include <concepts>
+# include <type_traits>
+# include <stdexcept>
+# include <cmath>
+
+# include "SIMD.hpp"
 
 template <typename T>
 concept ScalarType = requires(T a, T b) {
@@ -84,6 +85,6 @@ Vector<K> operator*(K scalar, Vector<K> v);
 template <ScalarType K>
 K operator*(const Vector<K>& u, const Vector<K>& v);
 
-#include "Vector.tpp"
+# include "Vector.tpp"
 
 #endif // VECTOR_HPP

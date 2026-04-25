@@ -25,15 +25,22 @@ Matrix<K>::Matrix(std::size_t r, std::size_t c) : rows(r), cols(c), data(r * c, 
  */
 template <ScalarType K>
 Matrix<K>::Matrix(std::initializer_list<std::initializer_list<K>> list) {
+
     rows = list.size();
     cols = rows > 0 ? list.begin()->size() : 0;
+    
     data.reserve(rows * cols);
+    
     for (auto& row_list : list) {
+    
         if (row_list.size() != cols) throw std::invalid_argument("All rows must have same size");
+    
         for (auto& val : row_list) {
             data.push_back(val);
         }
+    
     }
+
 }
 
 /**
@@ -79,19 +86,25 @@ const K& Matrix<K>::operator()(std::size_t r, std::size_t c) const {
  */
 template <ScalarType K>
 void Matrix<K>::add(const Matrix<K>& m) {
+    
     if (rows != m.rows || cols != m.cols) throw std::invalid_argument("Matrix shapes must match");
+    
     if constexpr (std::is_same_v<K, float>) {
+    
         size_t i = 0;
-        for (; i + 7 < data.size(); i += 8) {
-            __m256 a = _mm256_loadu_ps(&data[i]);
-            __m256 b = _mm256_loadu_ps(&m.data[i]);
-            __m256 res = _mm256_add_ps(a, b);
-            _mm256_storeu_ps(&data[i], res);
+        
+        for (; i + SIMD_FLOAT_STEP - 1 < data.size(); i += SIMD_FLOAT_STEP) {
+            simd_add_float(&data[i], &data[i], &m.data[i]);
         }
+        
         for (; i < data.size(); ++i) data[i] += m.data[i];
-    } else {
+    
+    }
+    
+    else {
         for (std::size_t i = 0; i < data.size(); ++i) data[i] += m.data[i];
     }
+
 }
 
 /**
@@ -101,19 +114,24 @@ void Matrix<K>::add(const Matrix<K>& m) {
  */
 template <ScalarType K>
 void Matrix<K>::sub(const Matrix<K>& m) {
+
     if (rows != m.rows || cols != m.cols) throw std::invalid_argument("Matrix shapes must match");
+
     if constexpr (std::is_same_v<K, float>) {
         size_t i = 0;
-        for (; i + 7 < data.size(); i += 8) {
-            __m256 a = _mm256_loadu_ps(&data[i]);
-            __m256 b = _mm256_loadu_ps(&m.data[i]);
-            __m256 res = _mm256_sub_ps(a, b);
-            _mm256_storeu_ps(&data[i], res);
+
+        for (; i + SIMD_FLOAT_STEP - 1 < data.size(); i += SIMD_FLOAT_STEP) {
+            simd_sub_float(&data[i], &data[i], &m.data[i]);
         }
+
         for (; i < data.size(); ++i) data[i] -= m.data[i];
-    } else {
+
+    }
+    
+    else {
         for (std::size_t i = 0; i < data.size(); ++i) data[i] -= m.data[i];
     }
+
 }
 
 /**
@@ -122,18 +140,23 @@ void Matrix<K>::sub(const Matrix<K>& m) {
  */
 template <ScalarType K>
 void Matrix<K>::scl(K scalar) {
+
     if constexpr (std::is_same_v<K, float>) {
+
         size_t i = 0;
-        __m256 s = _mm256_set1_ps(scalar);
-        for (; i + 7 < data.size(); i += 8) {
-            __m256 a = _mm256_loadu_ps(&data[i]);
-            __m256 res = _mm256_mul_ps(a, s);
-            _mm256_storeu_ps(&data[i], res);
+
+        for (; i + SIMD_FLOAT_STEP - 1 < data.size(); i += SIMD_FLOAT_STEP) {
+            simd_scl_float(&data[i], &data[i], static_cast<float>(scalar));
         }
+
         for (; i < data.size(); ++i) data[i] *= scalar;
-    } else {
+
+    }
+    
+    else {
         for (std::size_t i = 0; i < data.size(); ++i) data[i] *= scalar;
     }
+
 }
 
 /**
@@ -144,20 +167,33 @@ void Matrix<K>::scl(K scalar) {
  */
 template <ScalarType K>
 Vector<K> Matrix<K>::mul_vec(const Vector<K>& v) const {
+
     if (cols != v.size()) throw std::invalid_argument("Matrix cols must match vector size");
+
     Vector<K> res(rows);
+
     for (std::size_t i = 0; i < rows; ++i) {
+
         K sum = K(0);
+
         for (std::size_t j = 0; j < cols; ++j) {
+
             if constexpr (std::is_floating_point_v<K>) {
                 sum = std::fma((*this)(i, j), v[j], sum);
-            } else {
+            }
+            
+            else {
                 sum += (*this)(i, j) * v[j];
             }
+        
         }
+        
         res[i] = sum;
+    
     }
+    
     return res;
+
 }
 
 /**
@@ -168,21 +204,34 @@ Vector<K> Matrix<K>::mul_vec(const Vector<K>& v) const {
  */
 template <ScalarType K>
 Matrix<K> Matrix<K>::mul_mat(const Matrix<K>& m) const {
+    
     if (cols != m.rows) throw std::invalid_argument("Matrix A cols must match Matrix B rows");
+    
     Matrix<K> res(rows, m.cols);
     for (std::size_t i = 0; i < rows; ++i) {
+
         for (std::size_t k = 0; k < cols; ++k) {
+
             K r = (*this)(i, k);
+            
             for (std::size_t j = 0; j < m.cols; ++j) {
+
                 if constexpr (std::is_floating_point_v<K>) {
                     res(i, j) = std::fma(r, m(k, j), res(i, j));
-                } else {
+                } 
+                
+                else {
                     res(i, j) += r * m(k, j);
                 }
+
             }
+
         }
+
     }
+
     return res;
+
 }
 
 /**
@@ -192,12 +241,17 @@ Matrix<K> Matrix<K>::mul_mat(const Matrix<K>& m) const {
  */
 template <ScalarType K>
 K Matrix<K>::trace() const {
+    
     if (!is_square()) throw std::invalid_argument("Trace is only defined for square matrices");
+    
     K res = K(0);
+    
     for (std::size_t i = 0; i < rows; ++i) {
         res += (*this)(i, i);
     }
+    
     return res;
+
 }
 
 /**
@@ -206,13 +260,17 @@ K Matrix<K>::trace() const {
  */
 template <ScalarType K>
 Matrix<K> Matrix<K>::transpose() const {
+
     Matrix<K> res(cols, rows);
+    
     for (std::size_t i = 0; i < rows; ++i) {
         for (std::size_t j = 0; j < cols; ++j) {
             res(j, i) = (*this)(i, j);
         }
     }
+
     return res;
+
 }
 
 /**
