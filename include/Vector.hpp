@@ -8,6 +8,7 @@
 # include <stdexcept>
 # include <cmath>
 
+# include "MathUtils.hpp"
 # include "SIMD.hpp"
 
 template <typename T>

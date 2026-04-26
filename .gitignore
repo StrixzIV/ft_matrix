@@ -1,2 +1,3 @@
 *.pdf
 ex*
+.DS_Store

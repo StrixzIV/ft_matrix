@@ -102,7 +102,7 @@ inline Complex& Complex::operator/=(const Complex& other) {
  * @return True if they are approximately equal, false otherwise.
  */
 inline bool Complex::operator==(const Complex& other) const {
-    return std::abs(real - other.real) < 1e-5 && std::abs(imag - other.imag) < 1e-5;
+    return safe_abs(real - other.real) < 1e-5 && safe_abs(imag - other.imag) < 1e-5;
 }
 
 /**
@@ -128,7 +128,7 @@ inline bool Complex::operator<(const Complex& other) const {
  * @return The magnitude of the Complex number.
  */
 inline Complex::operator float() const {
-    return std::sqrt(real * real + imag * imag);
+    return std::pow(real * real + imag * imag, 0.5f);
 }
 
 /**

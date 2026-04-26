@@ -284,11 +284,11 @@ Matrix<K> Matrix<K>::row_echelon() const {
     for (std::size_t j = 0; j < res.cols && pivot_row < res.rows; ++j) {
         std::size_t i_max = pivot_row;
         for (std::size_t i = pivot_row + 1; i < res.rows; ++i) {
-            if (std::abs(static_cast<float>(res(i, j))) > std::abs(static_cast<float>(res(i_max, j)))) {
+            if (safe_abs(static_cast<float>(res(i, j))) > safe_abs(static_cast<float>(res(i_max, j)))) {
                 i_max = i;
             }
         }
-        if (std::abs(static_cast<float>(res(i_max, j))) < 1e-9) continue;
+        if (safe_abs(static_cast<float>(res(i_max, j))) < 1e-9) continue;
 
         for (std::size_t k = 0; k < res.cols; ++k) {
             std::swap(res(pivot_row, k), res(i_max, k));
@@ -332,11 +332,11 @@ K Matrix<K>::determinant() const {
     for (std::size_t j = 0; j < res.cols && pivot_row < res.rows; ++j) {
         std::size_t i_max = pivot_row;
         for (std::size_t i = pivot_row + 1; i < res.rows; ++i) {
-            if (std::abs(static_cast<float>(res(i, j))) > std::abs(static_cast<float>(res(i_max, j)))) {
+            if (safe_abs(static_cast<float>(res(i, j))) > safe_abs(static_cast<float>(res(i_max, j)))) {
                 i_max = i;
             }
         }
-        if (std::abs(static_cast<float>(res(i_max, j))) < 1e-9) return K(0);
+        if (safe_abs(static_cast<float>(res(i_max, j))) < 1e-9) return K(0);
 
         if (i_max != pivot_row) {
             for (std::size_t k = 0; k < res.cols; ++k) {
@@ -388,11 +388,11 @@ Matrix<K> Matrix<K>::inverse() const {
     for (std::size_t j = 0; j < n; ++j) {
         std::size_t i_max = pivot_row;
         for (std::size_t i = pivot_row + 1; i < n; ++i) {
-            if (std::abs(static_cast<float>(combined(i, j))) > std::abs(static_cast<float>(combined(i_max, j)))) {
+            if (safe_abs(static_cast<float>(combined(i, j))) > safe_abs(static_cast<float>(combined(i_max, j)))) {
                 i_max = i;
             }
         }
-        if (std::abs(static_cast<float>(combined(i_max, j))) < 1e-9) throw std::runtime_error("Matrix is singular");
+        if (safe_abs(static_cast<float>(combined(i_max, j))) < 1e-9) throw std::runtime_error("Matrix is singular");
 
         for (std::size_t k = 0; k < 2 * n; ++k) {
             std::swap(combined(pivot_row, k), combined(i_max, k));
@@ -438,7 +438,7 @@ std::size_t Matrix<K>::rank() const {
     for (std::size_t i = 0; i < re.rows; ++i) {
         bool non_zero = false;
         for (std::size_t j = 0; j < re.cols; ++j) {
-            if (std::abs(static_cast<float>(re(i, j))) > 1e-9) {
+            if (safe_abs(static_cast<float>(re(i, j))) > 1e-9) {
                 non_zero = true;
                 break;
             }
@@ -461,7 +461,7 @@ bool Matrix<K>::operator==(const Matrix<K>& other) const {
     for (std::size_t i = 0; i < data.size(); ++i) {
 
         if constexpr (std::is_floating_point_v<K>) {
-            if (std::abs(data[i] - other.data[i]) > ScalarTraits<K>::epsilon) {
+            if (safe_abs(data[i] - other.data[i]) > ScalarTraits<K>::epsilon) {
                 return false;
             }
         }
@@ -587,6 +587,7 @@ Matrix<K> operator*(const Matrix<K>& m1, const Matrix<K>& m2) {
  */
 template <ScalarType K>
 Matrix<K> projection(float fov, float ratio, float near, float far) {
+
     Matrix<K> res(4, 4);
     float f = 1.0f / std::tan(fov * 0.5f);
     float range_inv = 1.0f / (near - far);
@@ -597,7 +598,7 @@ Matrix<K> projection(float fov, float ratio, float near, float far) {
     res(3, 2) = K(2.0f * far * near * range_inv);
     res(2, 3) = K(-1.0f);
     res(3, 3) = K(0.0f);
-    
+
     return res;
 }
 

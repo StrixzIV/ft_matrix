@@ -166,7 +166,7 @@ float Vector<K>::norm_1() const {
     float res = 0;
     for (const auto& x : data) {
         float val = static_cast<float>(x);
-        res += (val < 0 ? -val : val);
+        res += safe_abs(val);
     }
     return res;
 }
@@ -195,7 +195,7 @@ float Vector<K>::norm_inf() const {
     bool first = true;
     for (const auto& x : data) {
         float val = static_cast<float>(x);
-        float a = (val < 0 ? -val : val);
+        float a = safe_abs(val);
         if (first || a > res) {
             res = a;
             first = false;
