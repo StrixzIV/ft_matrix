@@ -1,8 +1,4 @@
-# High-Performance Generic Linear Algebra Library (C++20)
-
-A high-performance, header-only, generic linear algebra library implemented from scratch in C++20. Designed to operate across arbitrary scalar fields $K$ (including single-precision floats, doubles, and complex numbers $\mathbb{C}$), the library leverages hardware-accelerated SIMD intrinsics (AVX2 / ARM NEON), fused multiply-add (`std::fma`), cache-conscious matrix multiplication, and numerically stable algorithms with partial pivoting.
-
----
+# Enter the Matrix
 
 ## Table of Contents
 
