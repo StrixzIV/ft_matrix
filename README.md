@@ -9,6 +9,7 @@ A high-performance, header-only, generic linear algebra library implemented from
 - [Architectural Constraints & Design Principles](#architectural-constraints--design-principles)
 - [Project Directory Structure](#project-directory-structure)
 - [Compilation & Testing](#compilation--testing)
+- [Animated Companion for the Evaluator](#animated-companion-for-the-evaluator)
 - [Mathematical Concepts & "Where Code Meets Theorem"](#mathematical-concepts--where-code-meets-theorem)
   - [Ex 00: Addition, Subtraction, and Scaling](#ex-00-addition-subtraction-and-scaling)
   - [Ex 01: Linear Combination](#ex-01-linear-combination)
@@ -83,6 +84,9 @@ matrix/
 │   ├── test_ex14.cpp     # Tests for Perspective Projection Matrix
 │   └── test_ex15.cpp     # Tests for Complex Vector Spaces
 ├── Makefile
+├── assets/
+│   ├── ex00-*.gif ... ex15-*.gif   # one short animation per exercise (see below)
+│   └── src/                        # Manim scene sources + render.sh that produced them
 └── README.md
 ```
 
@@ -109,9 +113,50 @@ make fclean
 
 ---
 
+## Animated Companion for the Evaluator
+
+Every exercise below has a short animation (7–16 s, no sound) that shows the linear algebra behind the code geometrically — Ex 11 has two, one on the geometry of the determinant and one on the LU reduction that computes it. They live in [`assets/`](assets/) and are embedded in their respective sections; this table is the map.
+
+| Ex | Animation | What to look for |
+| :--- | :--- | :--- |
+| 00 | [`assets/ex00-vector-operations.gif`](assets/ex00-vector-operations.gif) | Parallelogram rule for `u + v = v + u`; `alpha u` stretching and flipping. |
+| 01 | [`assets/ex01-linear-combination.gif`](assets/ex01-linear-combination.gif) | The point `a·v1 + b·v2` sweeping out the span as `a` and `b` vary. |
+| 02 | [`assets/ex02-lerp.gif`](assets/ex02-lerp.gif) | A point sliding along the segment, with `t` and the coefficients summing to 1. |
+| 03 | [`assets/ex03-dot-product.gif`](assets/ex03-dot-product.gif) | Orthogonal drop from `u` onto `v`; the dot product as a signed projection. |
+| 04 | [`assets/ex04-norms.gif`](assets/ex04-norms.gif) | The same vector measured three ways; the outline drawn in each panel is that norm's sphere **through the tip of the arrow** (diamond for `L1`, circle for `L2`, square for `L∞`), so the tip lands exactly on it. |
+| 05 | [`assets/ex05-cosine-similarity.gif`](assets/ex05-cosine-similarity.gif) | `cos θ` tracked live from `+1` (same direction) to `-1` (opposite). |
+| 06 | [`assets/ex06-cross-product.gif`](assets/ex06-cross-product.gif) | `u × v` rising perpendicular to the plane of `u`, `v`; its length equals the parallelogram's area. |
+| 07 | [`assets/ex07-matrix-multiplication.gif`](assets/ex07-matrix-multiplication.gif) | A row of `A` and a column of `B` highlighted to produce one entry of `A × B`. |
+| 08 | [`assets/ex08-trace.gif`](assets/ex08-trace.gif) | `tr(AB)` and `tr(BA)` both summing to 69 — the cyclic invariance. |
+| 09 | [`assets/ex09-transpose.gif`](assets/ex09-transpose.gif) | Cells migrating across the diagonal: `(A^T)[i][j] = A[j][i]`. |
+| 10 | [`assets/ex10-rref.gif`](assets/ex10-rref.gif) | Step-by-step Gauss-Jordan on a 3x4 system: pivot selection, row swap, normalisation and elimination above/below -- all 13 real operations, ending at `[ I \| x ]`. |
+| 11 | [`assets/ex11-determinant.gif`](assets/ex11-determinant.gif) | A shear preserving area (Cavalieri), then a map scaling it by `det = 1.84`. |
+| 11·LU | [`assets/ex11-lu-reduction.gif`](assets/ex11-lu-reduction.gif) | The LU reduction behind `determinant()`: partial pivoting, `det *= -1` per swap, `det *= pivot`, elimination free of charge — ending at det = 8.00, with the multipliers collected into `L`. |
+| 12 | [`assets/ex12-inverse.gif`](assets/ex12-inverse.gif) | `A` distorts the grid, `A⁻¹` restores it: `A⁻¹A = I`. |
+| 13 | [`assets/ex13-rank.gif`](assets/ex13-rank.gif) | Full rank keeps a plane; a rank-1 map collapses it onto a line (`rank + nullity = n`). |
+| 14 | [`assets/ex14-projection.gif`](assets/ex14-projection.gif) | Identical objects shrinking with depth because the pipeline divides by `w = z`. |
+| 15 | [`assets/ex15-complex.gif`](assets/ex15-complex.gif) | Multiplying by `z = 1.25·e^{i36°}` repeatedly: rotation plus scaling on the complex plane. |
+
+The scenes are plain [Manim Community](https://www.manim.community/) scenes written against `manim 0.22`; the GIFs are encoded with `ffmpeg` at 720 px, 12 fps, **played 1.5× slower than the raw render** so every label can be read at a comfortable pace. They are reproducible from source:
+
+```bash
+cd assets/src
+./render.sh scenes_a.py Ex00 Ex01 Ex02 Ex03 Ex04 Ex05 Ex06 Ex07   # exercises 00-07
+./render.sh scenes_b.py Ex08 Ex09 Ex10 Ex11 Ex11LU Ex12 Ex13 Ex14 Ex15   # exercises 08-15
+./make_gifs.sh                                                    # mp4 -> slowed GIF
+```
+
+`render.sh` only pins a writable `TMPDIR`/media directory and calls `manim`; no TeX installation is required (all labels are rendered with system fonts via Pango). Set `SLOWDOWN=2` or `FPS=15` for `make_gifs.sh` to re-tune the pace.
+
+---
+
 ## Mathematical Concepts & "Where Code Meets Theorem"
 
 ### Ex 00: Addition, Subtraction, and Scaling
+
+![Ex 00 — animated illustration](assets/ex00-vector-operations.gif)
+
+*Vector addition as a parallelogram, then scalar scaling (stretch and flip).*
 
 #### 1. Mathematical Theory
 * **Vector Space Axioms:** A vector space $(V, +, \cdot)$ over a field $K$ forms an **Abelian group** under addition $(V, +)$:
@@ -132,6 +177,10 @@ make fclean
 
 ### Ex 01: Linear Combination
 
+![Ex 01 — animated illustration](assets/ex01-linear-combination.gif)
+
+*A linear combination $a\,v_1 + b\,v_2$ sweeping the span as the coefficients change.*
+
 #### 1. Mathematical Theory
 * **Linear Span:** Given a sequence of vectors $\{v_1, v_2, \dots, v_p\} \subset K^n$ and scalars $\{\alpha_1, \alpha_2, \dots, \alpha_p\} \subset K$, their linear combination is:
   $$\mathbf{x} = \sum_{j=1}^p \alpha_j \mathbf{v}_j$$
@@ -148,6 +197,10 @@ make fclean
 
 ### Ex 02: Linear Interpolation (`lerp`)
 
+![Ex 02 — animated illustration](assets/ex02-lerp.gif)
+
+*A point sliding from $u$ to $v$: the affine combination $(1-t)u + tv$.*
+
 #### 1. Mathematical Theory
 * **Affine and Convex Combinations:** An affine space lacks an intrinsic origin, but affine combinations $\sum \lambda_i p_i$ where $\sum \lambda_i = 1$ are independent of coordinate frames.
 * For two points/vectors $u, v$, the affine line segment parametrized by $t \in [0, 1]$ is:
@@ -162,6 +215,10 @@ make fclean
 ---
 
 ### Ex 03: Dot Product
+
+![Ex 03 — animated illustration](assets/ex03-dot-product.gif)
+
+*The dot product as the signed length of the projection of $u$ onto $v$.*
 
 #### 1. Mathematical Theory
 * **Inner Product Space $(V, \langle \cdot, \cdot \rangle)$:** The Euclidean dot product is a symmetric, positive-definite bilinear form:
@@ -179,6 +236,10 @@ make fclean
 ---
 
 ### Ex 04: Vector Norms ($L^1$, $L^2$, $L^\infty$)
+
+![Ex 04 — animated illustration](assets/ex04-norms.gif)
+
+*One vector measured with three norms. Each panel draws the sphere of that norm through the tip of the arrow — `‖v‖₁ = 1.60`, `‖v‖₂ = 1.15`, `‖v‖∞ = 0.95` — so the same arrow ends on a diamond, a circle or a square.*
 
 #### 1. Mathematical Theory
 * **Normed Vector Space $(V, \|\cdot\|)$:** A norm maps vectors to non-negative real numbers satisfying:
@@ -199,6 +260,10 @@ make fclean
 
 ### Ex 05: Cosine Similarity
 
+![Ex 05 — animated illustration](assets/ex05-cosine-similarity.gif)
+
+*The cosine of the angle as one vector rotates from $0^\circ$ to $180^\circ$.*
+
 #### 1. Mathematical Theory
 * **The Cauchy-Schwarz Inequality:**
   $$|\langle u, v \rangle| \le \|u\|_2 \cdot \|v\|_2$$
@@ -213,6 +278,10 @@ make fclean
 ---
 
 ### Ex 06: Cross Product
+
+![Ex 06 — animated illustration](assets/ex06-cross-product.gif)
+
+*The cross product: orthogonal to both $u$ and $v$, with length equal to the parallelogram's area.*
 
 #### 1. Mathematical Theory
 * **Exterior Algebra & Hodge Dual:** In $\mathbb{R}^3$, the cross product $u \times v = \star(u \wedge v)$ maps two vectors to a unique vector orthogonal to the plane spanned by $u$ and $v$.
@@ -230,6 +299,10 @@ make fclean
 ---
 
 ### Ex 07: Matrix Multiplication
+
+![Ex 07 — animated illustration](assets/ex07-matrix-multiplication.gif)
+
+*Every entry of $A \times B$ is a row $\cdot$ column dot product.*
 
 #### 1. Mathematical Theory
 * **Composition of Linear Transformations:** Let $T: K^p \to K^m$ and $S: K^n \to K^p$ have matrix representations $A \in \mathcal{M}_{m, p}(K)$ and $B \in \mathcal{M}_{p, n}(K)$. The composite transformation $(T \circ S): K^n \to K^m$ corresponds to matrix multiplication:
@@ -257,6 +330,10 @@ make fclean
 
 ### Ex 08: Trace
 
+![Ex 08 — animated illustration](assets/ex08-trace.gif)
+
+*The diagonal sum is invariant under the cyclic swap $AB \leftrightarrow BA$.*
+
 #### 1. Mathematical Theory
 * **Spectral Invariant:** The trace $\operatorname{tr}: \mathcal{M}_n(K) \to K$ sums the diagonal entries:
   $$\operatorname{tr}(A) = \sum_{i=1}^n A_{i, i}$$
@@ -273,6 +350,10 @@ make fclean
 
 ### Ex 09: Transpose
 
+![Ex 09 — animated illustration](assets/ex09-transpose.gif)
+
+*Transposition as a reflection across the main diagonal: rows become columns.*
+
 #### 1. Mathematical Theory
 * **Dual Spaces & Adjoint Operator:** For a linear transformation $T: V \to W$, the dual map $T^*: W^* \to V^*$ operates on linear functionals $g \in W^*$ via $(T^*(g))(v) = g(T(v))$.
 * In finite dimensions with dual bases, the matrix representation of $T^*$ is the transpose $A^T \in \mathcal{M}_{n, m}(K)$:
@@ -286,6 +367,48 @@ make fclean
 ---
 
 ### Ex 10: Reduced Row-Echelon Form (RREF)
+
+![Ex 10 — animated illustration](assets/ex10-rref.gif)
+
+*Gauss-Jordan elimination: pivots are normalised, then entries above and below are annihilated.*
+
+#### 0. The Algorithm, Step by Step
+
+The animation above is a frame-accurate replay of `Matrix<K>::row_echelon()` (`include/Matrix.tpp:281-317`) on the augmented system
+
+```text
+R0[ 1,  2, -1 |  2]
+R1[ 2,  1,  1 |  7]        (solution:  x = (1, 2, 3))
+R2[-1,  1,  2 |  7]
+```
+
+Every elementary row operation the implementation performs is shown, in order:
+
+| # | Elementary operation | State of the matrix |
+| :--- | :--- | :--- |
+| 1 | pivot column `c0`: largest absolute value = **2.00** at `R1` (partial pivoting) | `unchanged` |
+| 2 | **swap** `R0 <-> R1` | `R0[2.00, 1.00, 1.00, 7.00] R1[1.00, 2.00, -1.00, 2.00] R2[-1.00, 1.00, 2.00, 7.00]` |
+| 3 | **normalise** `R0 /= 2.00` | `R0[1.00, 0.50, 0.50, 3.50] R1[1.00, 2.00, -1.00, 2.00] R2[-1.00, 1.00, 2.00, 7.00]` |
+| 4 | **eliminate** `R1 -= (1.00) x R0` | `R0[1.00, 0.50, 0.50, 3.50] R1[0.00, 1.50, -1.50, -1.50] R2[-1.00, 1.00, 2.00, 7.00]` |
+| 5 | **eliminate** `R2 -= (-1.00) x R0` | `R0[1.00, 0.50, 0.50, 3.50] R1[0.00, 1.50, -1.50, -1.50] R2[0.00, 1.50, 2.50, 10.50]` |
+| 6 | pivot column `c1`: largest absolute value = **1.50** at `R1` (partial pivoting) | `unchanged` |
+| 7 | **normalise** `R1 /= 1.50` | `R0[1.00, 0.50, 0.50, 3.50] R1[0.00, 1.00, -1.00, -1.00] R2[0.00, 1.50, 2.50, 10.50]` |
+| 8 | **eliminate** `R0 -= (0.50) x R1` | `R0[1.00, 0.00, 1.00, 4.00] R1[0.00, 1.00, -1.00, -1.00] R2[0.00, 1.50, 2.50, 10.50]` |
+| 9 | **eliminate** `R2 -= (1.50) x R1` | `R0[1.00, 0.00, 1.00, 4.00] R1[0.00, 1.00, -1.00, -1.00] R2[0.00, 0.00, 4.00, 12.00]` |
+| 10 | pivot column `c2`: largest absolute value = **4.00** at `R2` (partial pivoting) | `unchanged` |
+| 11 | **normalise** `R2 /= 4.00` | `R0[1.00, 0.00, 1.00, 4.00] R1[0.00, 1.00, -1.00, -1.00] R2[0.00, 0.00, 1.00, 3.00]` |
+| 12 | **eliminate** `R0 -= (1.00) x R2` | `R0[1.00, 0.00, 0.00, 1.00] R1[0.00, 1.00, -1.00, -1.00] R2[0.00, 0.00, 1.00, 3.00]` |
+| 13 | **eliminate** `R1 -= (-1.00) x R2` | `R0[1.00, 0.00, 0.00, 1.00] R1[0.00, 1.00, 0.00, 2.00] R2[0.00, 0.00, 1.00, 3.00]` |
+
+Final form -- pivots boxed, identity block on the left, solution in the last column:
+
+```text
+R0[1.00, 0.00, 0.00, 1.00]
+R1[0.00, 1.00, 0.00, 2.00]
+R2[0.00, 0.00, 1.00, 3.00]      ->   x = (1, 2, 3)
+```
+
+Three properties the implementation guarantees are visible in the trace: the pivot is always the **largest** remaining entry in its column (step 1 swaps `R0` and `R1`, so no elimination multiplier exceeds 1 in magnitude), each pivot row is **normalised** so its pivot becomes 1, and the pivot column is annihilated **above and below** (Gauss-Jordan), not only below as in plain forward elimination.
 
 #### 1. Mathematical Theory & Elementary Row Operations
 Every elementary row operation applied to an $m \times n$ matrix $A$ is mathematically equivalent to **pre-multiplying** $A$ by an invertible $m \times m$ **elementary matrix** $E$:
@@ -367,6 +490,46 @@ While standard Row-Echelon Form (REF) is not unique, every matrix has a **strict
 ---
 
 ### Ex 11: Determinant
+
+![Ex 11 — animated illustration](assets/ex11-determinant.gif)
+
+*The determinant as an area scaling factor; a shear leaves the area untouched.*
+
+#### 0. The Reduction, Step by Step
+
+![Ex 11 — LU reduction](assets/ex11-lu-reduction.gif)
+
+*The reduction traced operation by operation on `A = [[0, 2, 3], [1, 1, 1], [2, 4, 1]]` — a matrix that forces two row swaps. The accumulator starts at `det = 1.00` and ends at `8.00`.*
+
+| # | Elementary operation | Effect on `det` |
+| :--- | :--- | :--- |
+| 1 | find the pivot: largest `abs(A[i][c0])` = **2.00** at `R2` | *no change* |
+| 2 | **swap** `R0 <-> R2` — a transposition | `det *= -1  ->  -1.00` |
+| 3 | **use the pivot** `U[1][1] = 2.00` | `det *= 2.00  ->  -2.00` |
+| 4 | **eliminate** `R1 -= (0.5) x R0`  ->  `L[2][1] = 0.5` | *unchanged (shear)* |
+| 5 | find the pivot: largest `abs(A[i][c1])` = **2.00** at `R2` | *no change* |
+| 6 | **swap** `R1 <-> R2` — a transposition | `det *= -1  ->  2.00` |
+| 7 | **use the pivot** `U[2][2] = 2.00` | `det *= 2.00  ->  4.00` |
+| 8 | **eliminate** `R2 -= (-0.5) x R1`  ->  `L[3][2] = -0.5` | *unchanged (shear)* |
+| 9 | find the pivot: largest `abs(A[i][c2])` = **2.00** at `R2` | *no change* |
+| 10 | **use the pivot** `U[3][3] = 2.00` | `det *= 2.00  ->  8.00` |
+
+The three operations are the whole story:
+
+- **Elimination (step 4, 8) costs nothing:** `R_i -= lambda R_p` is a shear, Cava­lieri's principle, `det = 1` contribution.
+- **A swap flips the sign** (steps 2, 6): the permutation matrix has `det = -1`, so the accumulator picks up `(-1)^s` with `s` the number of transpositions.
+- **The pivots multiply in** (steps 3, 7, 10): `U` is triangular, so its determinant is the product of its diagonal, and `det(L) = 1` because `L` has a unit diagonal.
+
+The same matrix factored, with both factors verified exactly:
+
+```text
+L = [[1, 0, 0], [0, 1, 0], [0.5, -0.5, 1]]     unit lower triangular, det(L) = 1
+U = [[2, 4, 1], [0, 2, 3], [0, 0, 2]]          upper triangular, det(U) = 2·2·2 = 8
+
+P·A = L·U            det(A) = det(P)^-1 · det(L) · det(U) = (-1)^2 · 1 · 8 = 8
+```
+
+This is exactly what `Matrix<K>::determinant()` computes in one pass, without ever building `L`: it tracks `det *= -1` on each swap and `det *= pivot_val` when it selects a pivot, then normalises the pivot row by that same pivot (the two cancel, so the value is untouched). The multipliers are local to the elimination loop — they matter for `L`, but `det(L) = 1` means they can never change the result.
 
 #### 1. Why Do We Need LU Reduction to Find the Determinant?
 
@@ -500,6 +663,10 @@ Final Result: det(A) = -174
 
 ### Ex 12: Matrix Inverse
 
+![Ex 12 — animated illustration](assets/ex12-inverse.gif)
+
+*Applying $A$ then $A^{-1}$ sends every point home: $A^{-1}A = I$.*
+
 #### 1. Mathematical Theory
 * **General Linear Group $GL_n(K)$:** A square matrix $A$ is invertible if and only if $\det(A) \neq 0$, or equivalently $\operatorname{rank}(A) = n$.
 * **Gauss-Jordan Inversion Theorem:** Form the augmented block matrix $[A \mid I_n]$. Applying elementary row operations $E = E_k \cdots E_1$ such that $E A = I_n$ yields:
@@ -515,6 +682,10 @@ Final Result: det(A) = -174
 ---
 
 ### Ex 13: Rank
+
+![Ex 13 — animated illustration](assets/ex13-rank.gif)
+
+*Rank is the dimension of the image: a rank-1 map collapses the plane onto a line.*
 
 #### 1. Mathematical Theory
 * **Dimension of the Image:**
@@ -532,6 +703,10 @@ Final Result: det(A) = -174
 ---
 
 ### Ex 14: Perspective Projection Matrix (Bonus)
+
+![Ex 14 — animated illustration](assets/ex14-projection.gif)
+
+*Perspective projection divides by depth, so identical objects shrink as $z$ grows.*
 
 #### 1. Mathematical Theory
 * **Projective Space $\mathbb{P}^3$:** In Euclidean geometry, parallel lines never intersect. Projective geometry appends points at infinity via homogeneous coordinates:
@@ -565,6 +740,10 @@ Final Result: det(A) = -174
 ---
 
 ### Ex 15: Complex Vector Spaces (Bonus)
+
+![Ex 15 — animated illustration](assets/ex15-complex.gif)
+
+*Multiplying by a complex number rotates and scales — the field stays closed.*
 
 #### 1. Mathematical Theory
 * **Algebraic Field Extension $\mathbb{R} \hookrightarrow \mathbb{C}$:**
